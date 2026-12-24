@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>市值透視 Market X-Ray</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0b1114">
+<meta property="og:title" content="市值透視 Market X-Ray">
+<meta property="og:description" content="輸入驗證碼，走進大門，看懂一家公司。">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://blackkai0601-a11y.github.io/market-xray/og.jpg">
+<style>html{background:#0b1114}body{margin:0}</style>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@900&text=%E5%B8%82%E5%80%BC%E9%80%8F%E8%A6%96%E6%AD%A1%E8%BF%8E%E9%80%B2%E5%85%A5&display=swap">
+</head>
+<body>
+<noscript><p style="color:#fff;padding:24px;font:17px/1.7 sans-serif">這個網頁需要開啟 JavaScript 才能輸入驗證碼。</p></noscript>
+<template id="gate-ui">
+<style>
+*{box-sizing:border-box;min-width:0}
+:host{all:initial;position:fixed;inset:0;z-index:2147483647;color-scheme:dark;color:#f6ecd6;font:16px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;background:#0b1114;--g:#e7c884}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity 1s}
+:host(.ready) canvas{opacity:1}:host(.fly) canvas{transition:none}:host(.fly){background:none}
+:host(.plain){background:radial-gradient(circle at 50% 42%,#5a4a2a 0,#1c2930 26%,#0b1114 70%)}
+main{position:absolute;inset:0;overflow:auto;display:grid;grid-template-rows:auto minmax(170px,1fr) auto;justify-items:center;padding:max(3.6vh,env(safe-area-inset-top),16px) 24px max(3vh,env(safe-area-inset-bottom),14px);text-align:center;transition:opacity .35s}
+main.bye{opacity:0;pointer-events:none}
+#door{width:100%;height:100%}
+h1{margin:0;font:900 clamp(44px,13.5vw,74px)/1.15 "Noto Serif TC","Songti TC","PMingLiU",serif;letter-spacing:.1em;text-indent:.1em;white-space:nowrap;background:linear-gradient(180deg,#fff8e4 12%,#eccb85 55%,#b98a3c 92%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 14px rgba(231,190,110,.35))}
+header p{margin:2px 0 0;font:500 clamp(15px,4.2vw,20px)/1.4 Georgia,"Times New Roman",serif;letter-spacing:.34em;text-indent:.34em;color:#e7c884}
+form{position:relative;width:min(100%,360px);display:grid;gap:4px}
+form::before{content:"";position:absolute;inset:-36px -30px -14px;background:radial-gradient(closest-side,rgba(8,13,16,.94) 55%,rgba(8,13,16,0));z-index:-1}
+main{z-index:0}
+.field{display:flex;padding:5px;border:1.5px solid rgba(231,200,132,.75);border-radius:10px;background:rgba(17,26,31,.92);box-shadow:0 0 26px rgba(231,190,110,.18)}
+.field:focus-within{border-color:#fff1cf;box-shadow:0 0 0 2px rgba(255,241,207,.35),0 0 30px rgba(231,190,110,.3)}
+input{flex:1;border:0;background:none;color:#fff;font:700 22px/1 Inter,"Noto Sans TC",sans-serif;letter-spacing:.3em;padding:0 6px 0 18px;height:50px;outline:0;caret-color:#ffd98a}
+input::placeholder{color:#bfb59e;font-weight:400;font-size:17px;letter-spacing:.04em}
+button{border:0;border-radius:7px;min-height:50px;padding:0 26px;background:linear-gradient(180deg,#f3d798,#d9ae5c);color:#1b1407;font:800 17px/1 "Noto Sans TC","PingFang TC",sans-serif;cursor:pointer}
+button:active{background:#fff1cf}button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#msg{margin:0;min-height:26px;font-size:16px;color:#ffe3ad}#msg.no{color:#ffb39c}
+.field.no{animation:sh .4s}@keyframes sh{20%{transform:translateX(-8px)}45%{transform:translateX(7px)}70%{transform:translateX(-4px)}}
+details{font-size:14px;color:#cfc5ad}
+summary{list-style:none;cursor:pointer;padding:8px 6px 10px;min-height:42px}summary::-webkit-details-marker{display:none}summary u{color:#f0d596;text-underline-offset:4px}
+summary:focus-visible{outline:2px solid #fff;outline-offset:-2px}
+ol{position:absolute;inset:auto -6px calc(100% + 10px);margin:0;padding:14px 16px 14px 36px;max-height:52vh;overflow:auto;background:#131d23;border:1px solid rgba(231,200,132,.6);border-radius:10px;font-size:15px;line-height:1.6;color:#f6ecd6;text-align:left}li+li{margin-top:6px}
+#hi{position:absolute;inset:auto 12px max(9vh,40px);margin:0;text-align:center;font:900 clamp(32px,9vw,62px)/1.25 "Noto Serif TC","Songti TC","PMingLiU",serif;color:#fff6dd;text-shadow:0 2px 3px #0b1114,0 0 18px #0b1114,0 0 40px #0b1114;opacity:0;pointer-events:none}
+#hi small{display:block;font:700 clamp(16px,4.2vw,21px)/1.5 "Noto Sans TC","PingFang TC",sans-serif;color:var(--g)}
+@media(max-height:560px){main{padding-block:10px;grid-template-rows:auto minmax(120px,1fr) auto}h1{font-size:34px}header p{font-size:13px}#msg{min-height:0}input,button{height:44px;min-height:44px}}
+@media(prefers-reduced-motion:reduce){.field.no{animation:none}}
+</style>
+<canvas aria-hidden="true"></canvas>
+<main>
+ <header><h1>市值透視</h1><p>MARKET X-RAY</p></header>
+ <div id="door"></div>
+ <form novalidate>
+  <div class="field"><input id="pw" type="text" inputmode="numeric" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="24" placeholder="驗證碼" aria-label="驗證碼" aria-describedby="msg"><button type="submit">進入</button></div>
+  <p id="msg" role="status" aria-live="polite"></p>
+  <details><summary>輸入驗證碼即表示同意<u>使用聲明</u></summary><ol><li>本站整理公開資訊，供個人參考，不是投資建議，也不是買賣邀約。</li><li>股價是頁面標示日期的收盤價，不是即時報價。資料可能延遲或有誤，請以公司公告和交易所資料為準。</li><li>投資有風險，決定前請自行判斷，或詢問合格的專業人員。</li><li>驗證碼和網站內容只提供給受邀的人，請不要轉傳或公開。</li><li>這個進場頁不會收集你的姓名或 email，只在這台裝置記住你已通過驗證。</li></ol></details>
+ </form>
+</main>
+<p id="hi" role="status"></p>
+</template>
+<script>
+{
+const LOCKED = {"id":"f7e0b49c88","iter":600000,"salt":"LIA186oLJ0zXX/XXHIR7ug==","num":true,"len":4,"slots":[{"iv":"XKnHMEhccrnZTEki","data":"PUxLmfbcmJsVAx6/uRENcXvZEpPF1LCbzLV8+kS/NDwzOR2naLGDjwra/y0cr9Tl"}]}, DIR = 'e-' + LOCKED.id + '/', KEY = 'mxr-key';
+const host = document.createElement('div');
+document.documentElement.append(host);            // 放在 body 外面，進場時不會跟著網頁縮放
+const root = host.attachShadow({mode: 'open'});
+root.append(document.getElementById('gate-ui').content.cloneNode(true));
+const $ = s => root.querySelector(s), main = $('main'), canvas = $('canvas'), pw = $('#pw'), msg = $('#msg'), hi = $('#hi');
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+pw.inputMode = LOCKED.num ? 'numeric' : 'text';
+
+/* ---------- 驗證碼與解密 ---------- */
+const enc = new TextEncoder(), bytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const tidy = s => s.normalize('NFKC').toUpperCase().replace(/[^A-Z0-9]/g, '');      // build.mjs 用同一套規則
+const imp = k => crypto.subtle.importKey('raw', k, 'AES-GCM', false, ['decrypt']);
+async function unlock(text) {                     // 每組驗證碼各有一把鑰匙，試到能開的那把
+  const raw = await crypto.subtle.importKey('raw', enc.encode(tidy(text)), 'PBKDF2', false, ['deriveKey']);
+  const own = await crypto.subtle.deriveKey({name: 'PBKDF2', hash: 'SHA-256', salt: bytes(LOCKED.salt), iterations: LOCKED.iter}, raw, {name: 'AES-GCM', length: 256}, false, ['decrypt']);
+  for (const s of LOCKED.slots) try { return new Uint8Array(await crypto.subtle.decrypt({name: 'AES-GCM', iv: bytes(s.iv)}, own, bytes(s.data))); } catch {}
+  return null;
+}
+let cek = null;
+const load = (p, opt) => fetch0(DIR + p + '.bin', opt).then(r => { if (!r.ok) throw new Error(p + ' ' + r.status); return r.arrayBuffer(); });
+const fetch0 = window.fetch.bind(window);
+async function open(p, buf) {                     // 檔案 = 12 位元組 iv + 密文；內容先壓縮再加密，路徑綁在驗證資料裡
+  const b = new Uint8Array(await buf), z = await crypto.subtle.decrypt({name: 'AES-GCM', iv: b.subarray(0, 12), additionalData: enc.encode(p)}, cek, b.subarray(12));
+  return new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+}
+/* 網站照原本的寫法讀 data/*.json，這裡換成讀加密檔再解開 */
+window.fetch = (u, o) => typeof u === 'string' && /^data\/[\w/-]+\.json$/.test(u)
+  ? open(u, load(u, {cache: 'no-cache'})).then(b => new Response(b, {headers: {'content-type': 'application/json'}}), e => { console.warn(e); return new Response('null', {status: 404}); })
+  : fetch0(u, o);
+window.MXJS = u => open(u, load(u)).then(b => URL.createObjectURL(new Blob([b], {type: 'text/javascript'})));
+
+const app = load('app');  app.catch(() => {});    // 先下載，輸入驗證碼時就準備好了
+const script = (src, to = document.head) => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error(src)); to.append(s); });
+const three = script('three.r128.min.js');  three.catch(() => {});
+
+/* ---------- 把解密後的網頁放進目前的文件 ---------- */
+async function mount(html) {
+  await three.catch(() => {});
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  for (const a of doc.documentElement.attributes) document.documentElement.setAttribute(a.name, a.value);
+  document.head.replaceChildren(...doc.head.childNodes);
+  document.body.replaceWith(document.adoptNode(doc.body));
+  for (const old of document.querySelectorAll('script')) {       // 解析出來的 script 不會自己執行，要重建
+    const s = document.createElement('script');
+    for (const a of old.attributes) s.setAttribute(a.name, a.value);
+    s.textContent = old.textContent; old.replaceWith(s);
+  }
+}
+
+/* ---------- 場景（沒載到也能進場） ---------- */
+let scene = null, alive = true, busy = 0, last = 0, flying = 0;
+const store = n => { try { return JSON.parse(window[n].getItem(KEY)); } catch { return null; } };
+const saved = n => { const v = store(n); return v && v.id === LOCKED.id ? v.k : null; };
+const again = saved('sessionStorage'), known = again || saved('localStorage');
+const ready = (calm || again ? Promise.resolve(null) : three.then(() => script('scene.js?v=b9ed242b')).then(async () => {
+  const x = await XGate.create(canvas); x.layout(innerWidth, innerHeight, $('#door').getBoundingClientRect()); x.frame(performance.now() / 1000, 0); return x;
+}).catch(e => { console.error(e); return null; })).then(x => {
+  scene = x; if (x && alive && !flying) { host.classList.add('ready'); requestAnimationFrame(loop); } else host.classList.add('plain'); return x; });
+
+function loop(ms) {
+  if (!alive || !scene) return;
+  const t = ms / 1000, dt = Math.min(.05, Math.max(0, t - last)); last = t;
+  scene.busy(busy); scene.layout(innerWidth, innerHeight, $('#door').getBoundingClientRect());
+  if (flying) {
+    if (flying === 1) { flying = t; scene.enter(t, {place, done: finish}); }
+    const e = t - flying, a = Math.min(1, Math.max(0, (e - .1) / .35)), b = Math.min(1, Math.max(0, (e - 1.45) / .5));
+    hi.style.opacity = a * (1 - b); hi.style.transform = `scale(${1 + .5 * b * b})`;
+    canvas.style.opacity = 1 - Math.min(1, Math.max(0, (e - 2.62) / .26));
+  }
+  scene.frame(t, dt);
+  if (alive) requestAnimationFrame(loop);
+}
+const look = p => scene?.look(p.clientX / innerWidth * 2 - 1, p.clientY / innerHeight * 2 - 1);
+addEventListener('pointermove', look, {passive: true});
+
+/* ---------- 進場 ---------- */
+const hold = document.createElement('style');
+hold.textContent = 'body{transform-origin:50% 50%!important;will-change:transform;pointer-events:none}';
+function place(s, x, y) { document.body.style.transform = `translate(${x.toFixed(2)}px,${y.toFixed(2)}px) scale(${s.toFixed(5)})`; }
+function finish() {
+  if (!alive) return;
+  alive = false; hold.remove(); document.body.style.transform = ''; host.remove(); scene?.lose(); removeEventListener('pointermove', look);
+}
+async function enter(raw) {
+  cek = await imp(raw);
+  const html = new TextDecoder().decode(await open('app', app));
+  const v = JSON.stringify({id: LOCKED.id, k: btoa(String.fromCharCode(...raw))});
+  for (const n of ['localStorage', 'sessionStorage']) try { window[n].setItem(KEY, v); } catch {}
+  if (again) { await mount(html); finish(); return; }              // 同一次瀏覽重新整理：直接進站，不重播
+  root.activeElement?.blur();
+  const small = document.createElement('small'); small.textContent = '驗證通過'; hi.replaceChildren(small, '歡迎進入');
+  main.classList.add('bye'); main.inert = true;
+  const x = await Promise.race([ready, new Promise(r => setTimeout(r, 3500, null))]);
+  if (x) { document.head.append(hold); place(.05, 0, 0); }
+  await mount(html);
+  if (x) { document.head.append(hold); place(.05, 0, 0); }
+  // 等首頁的股價畫好再起飛，飛行途中才不會頓
+  await Promise.race([Promise.resolve(window.NWP).catch(() => {}), new Promise(r => setTimeout(r, 1800))]);
+  await new Promise(r => setTimeout(r, 120));
+  host.addEventListener('click', finish);                          // 不想等，點一下就直接進去
+  if (!x) { flying = 2; host.animate([{opacity: 1}, {opacity: 0}], {delay: calm ? 0 : 500, duration: calm ? 1 : 500, fill: 'forwards'}).onfinish = finish; return; }
+  busy = 0; host.classList.add('fly'); flying = 1;
+}
+const fail = t => { busy = 0; msg.textContent = t; msg.className = 'no'; };
+async function go() {
+  if (busy) return;
+  if (!tidy(pw.value)) { fail('請先輸入驗證碼。'); pw.focus(); return; }
+  busy = 1; msg.className = ''; msg.textContent = '驗證中⋯';
+  let k; try { k = await unlock(pw.value); } catch (e) { console.error(e); return fail('這個瀏覽器打不開，請改用新版 Safari 或 Chrome。'); }
+  if (!k) { fail('驗證碼不對，請再試一次。'); scene?.wrong(); const f = $('.field'); f.classList.remove('no'); void f.offsetWidth; f.classList.add('no'); pw.select(); return; }
+  try { await enter(k); } catch (e) { console.error(e); main.classList.remove('bye'); main.inert = false; fail('網站沒有載入，請重新整理再試一次。'); }
+}
+$('form').addEventListener('submit', e => { e.preventDefault(); go(); });
+pw.addEventListener('input', e => { scene?.tap(); if (busy) return; msg.textContent = ''; if (!e.isComposing && LOCKED.len && tidy(pw.value).length === LOCKED.len) go(); });
+
+if (known) {                                                       // 這台裝置輸入過：播完進場直接進去
+  main.classList.add('bye'); main.inert = true; if (again) host.style.background = '#0b1114';
+  ready.then(x => new Promise(r => setTimeout(r, x ? 900 : 0))).then(() => enter(bytes(known))).catch(e => {
+    console.error(e); for (const n of ['localStorage', 'sessionStorage']) try { window[n].removeItem(KEY); } catch {}
+    main.classList.remove('bye'); main.inert = false; fail('請重新輸入驗證碼。');
+  });
+}
+}
+</script>
+</body>
+</html>
