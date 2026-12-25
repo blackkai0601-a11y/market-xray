@@ -25,6 +25,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;
 :host(.plain){background:radial-gradient(circle at 50% 42%,#5a4a2a 0,#1c2930 26%,#0b1114 70%)}
 main{position:absolute;inset:0;overflow:auto;display:grid;grid-template-rows:auto minmax(170px,1fr) auto;justify-items:center;padding:max(3.6vh,env(safe-area-inset-top),16px) 24px max(3vh,env(safe-area-inset-bottom),14px);text-align:center;transition:opacity .35s}
 main.bye{opacity:0;pointer-events:none}
+header{animation:up 1s .5s both}form{animation:up .8s .25s both}@keyframes up{from{opacity:0;transform:translateY(14px)}}
 #door{width:100%;height:100%}
 h1{margin:0;font:900 clamp(44px,13.5vw,74px)/1.15 "Noto Serif TC","Songti TC","PMingLiU",serif;letter-spacing:.1em;text-indent:.1em;white-space:nowrap;background:linear-gradient(180deg,#fff8e4 12%,#eccb85 55%,#b98a3c 92%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 14px rgba(231,190,110,.35))}
 header p{margin:2px 0 0;font:500 clamp(15px,4.2vw,20px)/1.4 Georgia,"Times New Roman",serif;letter-spacing:.34em;text-indent:.34em;color:#e7c884}
@@ -46,7 +47,7 @@ ol{position:absolute;inset:auto -6px calc(100% + 10px);margin:0;padding:14px 16p
 #hi{position:absolute;inset:auto 12px max(9vh,40px);margin:0;text-align:center;font:900 clamp(32px,9vw,62px)/1.25 "Noto Serif TC","Songti TC","PMingLiU",serif;color:#fff6dd;text-shadow:0 2px 3px #0b1114,0 0 18px #0b1114,0 0 40px #0b1114;opacity:0;pointer-events:none}
 #hi small{display:block;font:700 clamp(16px,4.2vw,21px)/1.5 "Noto Sans TC","PingFang TC",sans-serif;color:var(--g)}
 @media(max-height:560px){main{padding-block:10px;grid-template-rows:auto minmax(120px,1fr) auto}h1{font-size:34px}header p{font-size:13px}#msg{min-height:0}input,button{height:44px;min-height:44px}}
-@media(prefers-reduced-motion:reduce){.field.no{animation:none}}
+@media(prefers-reduced-motion:reduce){.field.no,header,form{animation:none}}
 </style>
 <canvas aria-hidden="true"></canvas>
 <main>
@@ -117,7 +118,7 @@ let scene = null, alive = true, busy = 0, last = 0, flying = 0;
 const store = n => { try { return JSON.parse(window[n].getItem(KEY)); } catch { return null; } };
 const saved = n => { const v = store(n); return v && v.id === LOCKED.id ? v.k : null; };
 const again = saved('sessionStorage'), known = again || saved('localStorage');
-const ready = (calm || again ? Promise.resolve(null) : three.then(() => script('scene.js?v=b9ed242b')).then(async () => {
+const ready = (calm || again ? Promise.resolve(null) : three.then(() => script('scene.js?v=87551c0a')).then(async () => {
   const x = await XGate.create(canvas); x.layout(innerWidth, innerHeight, $('#door').getBoundingClientRect()); x.frame(performance.now() / 1000, 0); return x;
 }).catch(e => { console.error(e); return null; })).then(x => {
   scene = x; if (x && alive && !flying) { host.classList.add('ready'); requestAnimationFrame(loop); } else host.classList.add('plain'); return x; });
@@ -128,9 +129,9 @@ function loop(ms) {
   scene.busy(busy); scene.layout(innerWidth, innerHeight, $('#door').getBoundingClientRect());
   if (flying) {
     if (flying === 1) { flying = t; scene.enter(t, {place, done: finish}); }
-    const e = t - flying, a = Math.min(1, Math.max(0, (e - .1) / .35)), b = Math.min(1, Math.max(0, (e - 1.45) / .5));
+    const e = t - flying, a = Math.min(1, Math.max(0, (e - .1) / .35)), b = Math.min(1, Math.max(0, (e - 1.7) / .45));
     hi.style.opacity = a * (1 - b); hi.style.transform = `scale(${1 + .5 * b * b})`;
-    canvas.style.opacity = 1 - Math.min(1, Math.max(0, (e - 2.62) / .26));
+    canvas.style.opacity = 1 - Math.min(1, Math.max(0, (e - scene.D + .22) / .2));
   }
   scene.frame(t, dt);
   if (alive) requestAnimationFrame(loop);
@@ -141,7 +142,7 @@ addEventListener('pointermove', look, {passive: true});
 /* ---------- 進場 ---------- */
 const hold = document.createElement('style');
 hold.textContent = 'body{transform-origin:50% 50%!important;will-change:transform;pointer-events:none}';
-function place(s, x, y) { document.body.style.transform = `translate(${x.toFixed(2)}px,${y.toFixed(2)}px) scale(${s.toFixed(5)})`; }
+function place(s, x, y, a = 0) { document.body.style.transform = `translate(${x.toFixed(2)}px,${y.toFixed(2)}px) rotate(${a.toFixed(5)}rad) scale(${s.toFixed(5)})`; }
 function finish() {
   if (!alive) return;
   alive = false; hold.remove(); document.body.style.transform = ''; host.remove(); scene?.lose(); removeEventListener('pointermove', look);
@@ -172,15 +173,15 @@ async function go() {
   if (!tidy(pw.value)) { fail('請先輸入驗證碼。'); pw.focus(); return; }
   busy = 1; msg.className = ''; msg.textContent = '驗證中⋯';
   let k; try { k = await unlock(pw.value); } catch (e) { console.error(e); return fail('這個瀏覽器打不開，請改用新版 Safari 或 Chrome。'); }
-  if (!k) { fail('驗證碼不對，請再試一次。'); scene?.wrong(); const f = $('.field'); f.classList.remove('no'); void f.offsetWidth; f.classList.add('no'); pw.select(); return; }
+  if (!k) { fail('驗證碼不對，請再試一次。'); scene?.wrong(); scene?.code(0); const f = $('.field'); f.classList.remove('no'); void f.offsetWidth; f.classList.add('no'); pw.select(); return; }
   try { await enter(k); } catch (e) { console.error(e); main.classList.remove('bye'); main.inert = false; fail('網站沒有載入，請重新整理再試一次。'); }
 }
 $('form').addEventListener('submit', e => { e.preventDefault(); go(); });
-pw.addEventListener('input', e => { scene?.tap(); if (busy) return; msg.textContent = ''; if (!e.isComposing && LOCKED.len && tidy(pw.value).length === LOCKED.len) go(); });
+pw.addEventListener('input', e => { scene?.tap(); scene?.code(Math.min(4, tidy(pw.value).length / (LOCKED.len || 4) * 4)); if (busy) return; msg.textContent = ''; if (!e.isComposing && LOCKED.len && tidy(pw.value).length === LOCKED.len) go(); });
 
 if (known) {                                                       // 這台裝置輸入過：播完進場直接進去
   main.classList.add('bye'); main.inert = true; if (again) host.style.background = '#0b1114';
-  ready.then(x => new Promise(r => setTimeout(r, x ? 900 : 0))).then(() => enter(bytes(known))).catch(e => {
+  ready.then(x => new Promise(r => setTimeout(r, x ? 1300 : 0))).then(() => enter(bytes(known))).catch(e => {
     console.error(e); for (const n of ['localStorage', 'sessionStorage']) try { window[n].removeItem(KEY); } catch {}
     main.classList.remove('bye'); main.inert = false; fail('請重新輸入驗證碼。');
   });
