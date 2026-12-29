@@ -93,9 +93,17 @@ async function open(p, buf) {                     // 檔案 = 12 位元組 iv + 
 window.fetch = (u, o) => typeof u === 'string' && /^data\/[\w/-]+\.json$/.test(u)
   ? open(u, load(u, {cache: 'no-cache'})).then(b => new Response(b, {headers: {'content-type': 'application/json'}}), e => { console.warn(e); return new Response('null', {status: 404}); })
   : fetch0(u, o);
-window.MXJS = u => open(u, load(u)).then(b => URL.createObjectURL(new Blob([b], {type: 'text/javascript'})));
+window.MXJS = u => open(u, load(u, {cache: 'no-cache'})).then(b => URL.createObjectURL(new Blob([b], {type: 'text/javascript'})));
 
-const app = load('app');  app.catch(() => {});    // 先下載，輸入驗證碼時就準備好了
+const app = load('app', {cache: 'no-cache'});  app.catch(() => {});    // 先下載，輸入驗證碼時就準備好了；每次都向網站確認是不是最新版
+/* 分頁開著沒關、隔一陣子才回來：網站有新版就自動重新載入（同一分頁不必再輸入驗證碼） */
+const stamp = () => fetch0(DIR + 'app.bin', {method: 'HEAD', cache: 'no-store'}).then(r => r.ok && Date.parse(r.headers.get('last-modified')) || 0, () => 0);
+let born = 0, left = 0;  stamp().then(t => { born = t; });
+document.addEventListener('visibilitychange', async () => {
+  if (document.hidden) { left = Date.now(); return; }
+  if (!cek || !left || Date.now() - left < 3e5) return;
+  const t = await stamp();  if (!born) born = t; else if (t - born > 6e4) location.reload();
+});
 const script = (src, to = document.head) => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error(src)); to.append(s); });
 const three = script('three.r128.min.js');  three.catch(() => {});
 
