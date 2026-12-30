@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>市值透視 Market X-Ray</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#120e0b">
+<meta property="og:title" content="市值透視 Market X-Ray">
+<meta property="og:description" content="輸入驗證碼，走進大門，看懂一家公司。">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://blackkai0601-a11y.github.io/market-xray/og.jpg">
+<style>html{background:#120e0b}body{margin:0}</style>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&family=Noto+Serif+TC:wght@600&display=swap">
+</head>
+<body>
+<noscript><p style="color:#fff;padding:24px;font:17px/1.7 sans-serif">這個網頁需要開啟 JavaScript 才能輸入驗證碼。</p></noscript>
+<template id="gate-ui">
+<style>
+*{box-sizing:border-box;min-width:0}
+:host{all:initial;position:fixed;inset:0;z-index:2147483647;color-scheme:dark;color:#efe5d2;font:16px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;background:#120e0b;--g:#c9a86c}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .9s}
+:host(.ready) canvas{opacity:1}:host(.fly) canvas{transition:none}:host(.fly){background:none}
+main{position:absolute;inset:0;z-index:0;overflow:auto;display:grid;grid-template-rows:auto minmax(170px,1fr) auto;justify-items:center;padding:max(2vh,env(safe-area-inset-top),12px) 24px max(2.4vh,env(safe-area-inset-bottom),12px);text-align:center;transition:opacity .5s}
+main.bye{opacity:0;pointer-events:none}
+/* 招牌做在 3D 門面上；3D 沒載到時才顯示這裡的字 */
+header{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+:host(.plain) header{position:absolute;inset:26vh 0 auto;width:auto;height:auto;clip-path:none}
+h1{margin:0;font:600 clamp(32px,9vw,48px)/1.3 "Noto Serif TC","Songti TC","PMingLiU",serif;letter-spacing:.3em;text-indent:.3em;white-space:nowrap}
+header p{margin:6px 0 0;font:500 17px/1.4 "Cormorant Garamond",Georgia,serif;letter-spacing:.3em;text-indent:.3em;color:var(--g)}
+#door{grid-row:2;width:100%;height:100%}
+form{grid-row:3;position:relative;width:min(100%,340px);display:grid;gap:4px;animation:show 1s 1s both}@keyframes show{from{opacity:0}}
+.field{display:flex;border:1px solid rgba(201,168,108,.6);border-radius:3px;background:rgba(18,14,11,.86);transition:border-color .3s}
+.field:focus-within{border-color:#efe5d2}.field.no{border-color:#dd9478}
+input{flex:1;border:0;background:none;color:#f6eedd;font:500 22px/1 Inter,"Noto Sans TC",sans-serif;letter-spacing:.34em;padding:0 6px 0 20px;height:52px;outline:0;caret-color:var(--g)}
+input::placeholder{color:#b8ac95;font-weight:400;font-size:16px;letter-spacing:.08em}
+button{border:0;border-left:1px solid rgba(201,168,108,.6);min-height:52px;padding:0 26px;background:none;color:#ecd3a0;font:500 16px/1 "Noto Sans TC","PingFang TC",sans-serif;letter-spacing:.16em;text-indent:.16em;cursor:pointer;transition:background .3s,color .3s}
+button:hover,button:active{background:var(--g);color:#1a120a}button:focus-visible{outline:2px solid #efe5d2;outline-offset:2px}
+#msg{margin:4px 0 0;min-height:26px;font-size:15px;color:#d9ccb3}#msg.no{color:#f0ab92}
+details{font-size:14px;color:#b8ac95}
+summary{list-style:none;cursor:pointer;padding:8px 6px 10px;min-height:42px}summary::-webkit-details-marker{display:none}summary u{color:#e0cfab;text-decoration-thickness:1px;text-underline-offset:5px}
+summary:focus-visible{outline:2px solid #efe5d2;outline-offset:-2px}
+ol{position:absolute;inset:auto -6px calc(100% + 10px);margin:0;padding:16px 18px 16px 38px;max-height:52vh;overflow:auto;background:#1c1611;border:1px solid rgba(201,168,108,.45);border-radius:3px;font-size:15px;line-height:1.65;color:#efe5d2;text-align:left}li+li{margin-top:6px}
+@media(max-height:560px){main{padding-block:8px;grid-template-rows:auto minmax(120px,1fr) auto}#msg{min-height:0;margin:0}input,button{height:44px;min-height:44px}:host(.plain) header{top:10vh}}
+@media(prefers-reduced-motion:reduce){form{animation:none}}
+#who{margin:0;min-height:24px;font-size:15px;color:#ecd3a0;letter-spacing:.06em}[hidden]{display:none!important}
+</style>
+<canvas aria-hidden="true"></canvas>
+<main>
+ <header><h1>市值透視</h1><p>MARKET X-RAY</p></header>
+ <div id="door"></div>
+ <form novalidate>
+  <p id="who"></p>
+  <div class="field"><input id="pw" type="text" inputmode="numeric" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="24" placeholder="驗證碼" aria-label="驗證碼" aria-describedby="msg"><button type="submit">進入</button></div>
+  <p id="msg" role="status" aria-live="polite"></p>
+  <details><summary>輸入驗證碼即表示同意<u>使用聲明</u></summary><ol><li>本站整理公開資訊，供個人參考，不是投資建議，也不是買賣邀約。</li><li>股價是頁面標示日期的收盤價，不是即時報價。資料可能延遲或有誤，請以公司公告和交易所資料為準。</li><li>投資有風險，決定前請自行判斷，或詢問合格的專業人員。</li><li>這條連結是你專屬的，畫面會印上你的代號。請不要轉傳連結、驗證碼、截圖或網站內容。</li><li>版面、文字整理和 3D 模型的著作權屬於市值透視，未經同意請勿重製或公開。</li><li>這個進場頁不會收集你的姓名或 email，只在這台裝置記住你已通過驗證。</li></ol></details>
+ </form>
+</main>
+</template>
+<script>
+{
+/* 專屬連結：網址 # 後面的亂碼不會送到伺服器，加上四碼才能打開內容。名單檔 k.json 只有算過的編號，沒有姓名 */
+const LOCKED = {num: true, len: 4}, KEY = 'mxr-vip', HASH = /^#k\.([\w-]{22})$/;
+const stored = n => { try { return JSON.parse(window[n].getItem(KEY)) || {}; } catch { return {}; } };
+const token = HASH.exec(location.hash)?.[1] || stored('sessionStorage').t || stored('localStorage').t || null;
+let DIR = '', keyId = '';
+const keys = fetch('k.json', {cache: 'no-cache'}).then(r => { if (!r.ok) throw new Error('k.json ' + r.status); return r.json(); }).then(k => { keyId = k.id; DIR = 'e-' + k.id + '/'; return k; });
+addEventListener('hashchange', () => { if (HASH.test(location.hash)) location.reload(); });      // 站開著時又點了另一條專屬連結
+const host = document.createElement('div');
+document.documentElement.append(host);            // 放在 body 外面，進場時不會跟著網頁縮放
+const root = host.attachShadow({mode: 'open'});
+root.append(document.getElementById('gate-ui').content.cloneNode(true));
+const $ = s => root.querySelector(s), main = $('main'), canvas = $('canvas'), pw = $('#pw'), msg = $('#msg');
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+pw.inputMode = LOCKED.num ? 'numeric' : 'text';
+
+/* ---------- 驗證碼與解密 ---------- */
+const enc = new TextEncoder(), bytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const tidy = s => s.normalize('NFKC').toUpperCase().replace(/[^A-Z0-9]/g, '');      // build.mjs 用同一套規則
+const imp = k => crypto.subtle.importKey('raw', k, 'AES-GCM', false, ['decrypt']);
+const sha = async s => new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode(s)));
+const slot = async () => { const h = await sha('mxr-slot|' + token); return (await keys).slots[Array.from(h, b => b.toString(16).padStart(2, '0')).join('').slice(0, 20)]; };
+const opens = async (k, iv, data) => new Uint8Array(await crypto.subtle.decrypt({name: 'AES-GCM', iv: bytes(iv)}, await imp(k), bytes(data)));
+const why = t => Object.assign(new Error(t), {why: t});
+async function grant(own) {                       // 用這位客人的鑰匙打開內容鑰匙；停用的客人在名單裡找不到
+  const s = await slot(); if (!s) throw why('off');
+  let p; try { p = await opens(own, s.iv, s.data); } catch { throw why('bad'); }
+  window.MXID = new TextDecoder().decode(p.subarray(32)); return p.subarray(0, 32);
+}
+async function unlock(text) {
+  const s = await slot(); if (!s) return null;
+  const raw = await crypto.subtle.importKey('raw', enc.encode(token + '|' + tidy(text)), 'PBKDF2', false, ['deriveBits']);
+  const own = new Uint8Array(await crypto.subtle.deriveBits({name: 'PBKDF2', hash: 'SHA-256', salt: bytes(s.salt), iterations: (await keys).iter}, raw, 256));
+  try { await grant(own); return own; } catch { return null; }
+}
+const block = t => { $('.field').hidden = $('details').hidden = true; $('#who').textContent = ''; msg.textContent = t; msg.className = ''; };
+const OFF = '這條連結已停用，請詢問給你連結的人。';
+(async () => {
+  if (!token) return block('請從你收到的專屬連結打開。');
+  const s = await slot(); if (!s) return block(OFF);
+  $('#who').textContent = new TextDecoder().decode(await opens(await sha('mxr-who|' + token), s.liv, s.who)) + ' 專屬，請勿轉傳';
+})().catch(e => { console.error(e); msg.textContent = '網站沒有載入，請重新整理再試一次。'; msg.className = 'no'; });
+/* 浮水印：代號加日期，鋪滿整個畫面，截圖和列印都看得到 */
+function mark() {
+  if (document.getElementById('mxr-mark')) return;
+  const m = document.createElement('div'); m.id = 'mxr-mark'; m.setAttribute('aria-hidden', 'true');
+  m.style.cssText = 'position:fixed;inset:0;z-index:2147483646;pointer-events:none;-webkit-print-color-adjust:exact;print-color-adjust:exact';
+  const day = () => new Intl.DateTimeFormat('sv-SE', {timeZone: 'Asia/Taipei'}).format(new Date()).replace(/-/g, '.');
+  const draw = () => {
+    const w = (x, y) => ['#000', '#fff'].map((c, i) => `<text x="${x - i}" y="${y - i}" fill="${c}" fill-opacity="${i ? .17 : .12}">${window.MXID} · ${day()}</text>`).join('');
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="220"><g font-family="Arial,sans-serif" font-size="15" font-weight="700" letter-spacing="1" transform="rotate(-22 150 110)">${w(10, 70)}${w(130, 180)}</g></svg>`;
+    m.style.background = `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+  };
+  draw(); document.documentElement.append(m); document.addEventListener('visibilitychange', () => { if (!document.hidden) draw(); });
+  const f = document.createElement('p'); f.id = 'mxr-own'; f.textContent = `© ${day().slice(0, 4)} 市值透視。${window.MXID} 專屬，請勿轉傳或重製。內容是資訊整理，不是投資建議。`;
+  f.style.cssText = 'margin:28px 16px 96px;text-align:center;font-size:14px;line-height:1.7;opacity:.8';
+  document.getElementById('home')?.append(f);
+  document.addEventListener('copy', e => {                         // 複製較長的文字時，自動附上來源和代號
+    const t = String(getSelection()); if (t.length < 30 || /^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName)) return;
+    e.clipboardData.setData('text/plain', `${t}\n\n來源：市值透視（${window.MXID} 專屬，請勿轉傳）`); e.preventDefault();
+  });
+}
+let cek = null;
+const load = (p, opt) => fetch0(DIR + p + '.bin', opt).then(r => { if (!r.ok) throw new Error(p + ' ' + r.status); return r.arrayBuffer(); });
+const fetch0 = window.fetch.bind(window);
+async function open(p, buf) {                     // 檔案 = 12 位元組 iv + 密文；內容先壓縮再加密，路徑綁在驗證資料裡
+  const b = new Uint8Array(await buf), z = await crypto.subtle.decrypt({name: 'AES-GCM', iv: b.subarray(0, 12), additionalData: enc.encode(p)}, cek, b.subarray(12));
+  return new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+}
+/* 網站照原本的寫法讀 data/*.json，這裡換成讀加密檔再解開 */
+window.fetch = (u, o) => typeof u === 'string' && /^data\/[\w/-]+\.json$/.test(u)
+  ? open(u, load(u, {cache: 'no-cache'})).then(b => new Response(b, {headers: {'content-type': 'application/json'}}), e => { console.warn(e); return new Response('null', {status: 404}); })
+  : fetch0(u, o);
+window.MXJS = u => open(u, load(u, {cache: 'no-cache'})).then(b => URL.createObjectURL(new Blob([b], {type: 'text/javascript'})));
+
+const app = keys.then(() => load('app', {cache: 'no-cache'}));  app.catch(() => {});
+/* 分頁開著沒關、隔一陣子才回來：網站有新版就自動重新載入（同一分頁不必再輸入驗證碼） */
+const stamp = () => fetch0('k.json', {cache: 'no-store'}).then(r => r.ok ? r.json() : null).then(k => !k ? 0 : k.id !== keyId && keyId ? 'new' : fetch0(DIR + 'app.bin', {method: 'HEAD', cache: 'no-store'}).then(r => r.ok && Date.parse(r.headers.get('last-modified')) || 0)).catch(() => 0);
+let born = 0, left = 0;  stamp().then(t => { born = t; });
+document.addEventListener('visibilitychange', async () => {
+  if (document.hidden) { left = Date.now(); return; }
+  if (!cek || !left || Date.now() - left < 3e5) return;
+  const t = await stamp();  if (t && born && t !== born) location.reload(); born = born || t;
+});
+const script = (src, to = document.head) => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error(src)); to.append(s); });
+const three = script('three.r128.min.js');  three.catch(() => {});
+
+/* ---------- 把解密後的網頁放進目前的文件 ---------- */
+async function mount(html) {
+  await three.catch(() => {});
+  if (HASH.test(location.hash) || location.search) history.replaceState(null, '', location.pathname + (HASH.test(location.hash) ? '' : location.hash));   // 進站後網址列不留專屬亂碼，直接複製網址給別人也打不開
+  const doc = new DOMParser().parseFromString(html.replace("SUB+' · '+d", "SUB+' · '+window.MXID+' · '+d"), 'text/html');
+  for (const a of doc.documentElement.attributes) document.documentElement.setAttribute(a.name, a.value);
+  document.head.replaceChildren(...doc.head.childNodes);
+  document.body.replaceWith(document.adoptNode(doc.body));
+  for (const old of document.querySelectorAll('script')) {       // 解析出來的 script 不會自己執行，要重建
+    const s = document.createElement('script');
+    for (const a of old.attributes) s.setAttribute(a.name, a.value);
+    s.textContent = old.textContent; old.replaceWith(s);
+  }
+  mark();
+}
+
+/* ---------- 場景（沒載到也能進場） ---------- */
+let scene = null, alive = true, busy = 0, last = 0, flying = 0;
+const store = n => { try { return JSON.parse(window[n].getItem(KEY)); } catch { return null; } };
+const saved = n => { const v = store(n); return v && v.t === token ? v.k : null; };
+const again = saved('sessionStorage'), known = again || saved('localStorage');
+const ready = (calm || again ? Promise.resolve(null) : three.then(() => script('scene.js?v=9e1f4e99')).then(async () => {
+  await Promise.race([Promise.all([document.fonts.load('600 40px "Noto Serif TC"', '市值透視'), document.fonts.load('500 40px "Cormorant Garamond"', 'MARKET X-RAY')]), new Promise(r => setTimeout(r, 1500))]).catch(() => {});
+  const x = await XGate.create(canvas); x.layout(innerWidth, innerHeight, $('#door').getBoundingClientRect()); x.frame(performance.now() / 1000, 0); return x;
+}).catch(e => { console.error(e); return null; })).then(x => {
+  scene = x; if (x && alive && !flying) { host.classList.add('ready'); requestAnimationFrame(loop); } else host.classList.add('plain'); return x; });
+
+function loop(ms) {
+  if (!alive || !scene) return;
+  const t = ms / 1000, dt = Math.min(.05, Math.max(0, t - last)); last = t;
+  scene.layout(innerWidth, innerHeight, $('#door').getBoundingClientRect());
+  if (flying) {
+    if (flying === 1) { flying = t; scene.enter(t, {place, done: finish}); }
+    const e = t - flying;
+    canvas.style.opacity = 1 - Math.min(1, Math.max(0, (e - scene.D + .3) / .28));
+  }
+  scene.frame(t, dt);
+  if (alive) requestAnimationFrame(loop);
+}
+const look = p => scene?.look(p.clientX / innerWidth * 2 - 1, p.clientY / innerHeight * 2 - 1);
+addEventListener('pointermove', look, {passive: true});
+
+/* ---------- 進場 ---------- */
+const hold = document.createElement('style');
+hold.textContent = 'body{transform-origin:50% 50%!important;will-change:transform;pointer-events:none}';
+function place(s, x, y) { document.body.style.transform = `translate(${x.toFixed(2)}px,${y.toFixed(2)}px) scale(${s.toFixed(5)})`; }
+function finish() {
+  if (!alive) return;
+  alive = false; hold.remove(); document.body.style.transform = ''; host.remove(); scene?.lose(); removeEventListener('pointermove', look);
+}
+async function enter(raw) {
+  cek = await imp(await grant(raw));
+  const html = new TextDecoder().decode(await open('app', app));
+  const v = JSON.stringify({t: token, k: btoa(String.fromCharCode(...raw))});
+  for (const n of ['localStorage', 'sessionStorage']) try { window[n].setItem(KEY, v); } catch {}
+  if (again) { await mount(html); finish(); return; }              // 同一次瀏覽重新整理：直接進站，不重播
+  root.activeElement?.blur();
+  main.classList.add('bye'); main.inert = true;
+  const x = await Promise.race([ready, new Promise(r => setTimeout(r, 3500, null))]);
+  if (x) { document.head.append(hold); place(.05, 0, 0); }
+  await mount(html);
+  if (x) { document.head.append(hold); place(.05, 0, 0); }
+  // 等首頁的股價畫好再起飛，飛行途中才不會頓
+  await Promise.race([Promise.resolve(window.NWP).catch(() => {}), new Promise(r => setTimeout(r, 1800))]);
+  await new Promise(r => setTimeout(r, 120));
+  host.addEventListener('click', finish);                          // 不想等，點一下就直接進去
+  if (!x) { flying = 2; host.animate([{opacity: 1}, {opacity: 0}], {delay: calm ? 0 : 500, duration: calm ? 1 : 500, fill: 'forwards'}).onfinish = finish; return; }
+  busy = 0; host.classList.add('fly'); flying = 1;
+}
+const fail = t => { busy = 0; $('.field').classList.add('no'); msg.textContent = t; msg.className = 'no'; };
+async function go() {
+  if (busy) return;
+  if (!tidy(pw.value)) { fail('請先輸入驗證碼。'); pw.focus(); return; }
+  busy = 1; $('.field').classList.remove('no'); msg.className = ''; msg.textContent = '驗證中⋯';
+  let k; try { k = await unlock(typed || pw.value); } catch (e) { console.error(e); return fail('這個瀏覽器打不開，請改用新版 Safari 或 Chrome。'); }
+  if (!k) { fail('驗證碼不對，請再試一次。'); scene?.code(0); pw.value = typed = ''; pw.focus(); return; }
+  try { await enter(k); } catch (e) { console.error(e); main.classList.remove('bye'); main.inert = false; fail('網站沒有載入，請重新整理再試一次。'); }
+}
+pw.addEventListener('keydown', e => {             // 開著注音輸入法時，數字鍵會變成注音，所以直接看按的是哪個鍵
+  const d = LOCKED.num && !e.shiftKey && !e.metaKey && !e.ctrlKey && !e.altKey && /^(?:Digit|Numpad)(\d)$/.exec(e.code);
+  if (!d || busy) return;
+  e.preventDefault();
+  // 組字中的欄位會被輸入法改寫，所以另外記住已經按過的數字
+  if (pw.selectionStart !== pw.selectionEnd) typed = '';
+  if (LOCKED.len && typed.length >= LOCKED.len) return;
+  pw.value = typed + d[1]; pw.dispatchEvent(new Event('input'));
+});
+pw.addEventListener('compositionend', () => setTimeout(() => { if (busy) return; const v = tidy(pw.value); pw.value = LOCKED.num && v.length < typed.length ? typed : v; pw.dispatchEvent(new Event('input')); }));
+$('form').addEventListener('submit', e => { e.preventDefault(); go(); });
+let typed = '';
+pw.addEventListener('input', e => { if (!busy && (!e.isComposing || LOCKED.num && tidy(pw.value).length > typed.length)) typed = tidy(pw.value); scene?.code(Math.min(4, tidy(pw.value).length / (LOCKED.len || 4) * 4)); if (busy) return; $('.field').classList.remove('no'); msg.className = ''; msg.textContent = ''; if (LOCKED.len && typed.length === LOCKED.len) go(); });
+
+if (!known && matchMedia('(pointer:fine)').matches) pw.focus({preventScroll: true});
+if (known) {                                                       // 這台裝置輸入過：播完進場直接進去
+  main.classList.add('bye'); main.inert = true; if (again) host.style.background = '#120e0b';
+  ready.then(x => new Promise(r => setTimeout(r, x ? 1100 : 0))).then(() => enter(bytes(known))).catch(e => {
+    console.error(e); const keep = e.why ? JSON.stringify({t: token}) : null;      // 只有鑰匙不對才忘記四碼，網路問題不用重新輸入
+    if (keep) for (const n of ['localStorage', 'sessionStorage']) try { window[n].setItem(KEY, keep); } catch {}
+    main.classList.remove('bye'); main.inert = false; busy = 0;
+    if (e.why === 'off') block(OFF); else fail(e.why ? '請重新輸入驗證碼。' : '網站沒有載入，請重新整理再試一次。');
+  });
+}
+}
+</script>
+</body>
+</html>
